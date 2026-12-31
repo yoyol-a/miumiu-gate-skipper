@@ -6,13 +6,13 @@
 
 这类 surge.sh / vercel.app / deed.page 等作者自搭门页多为纯前端假门：真实链接就藏在页面 HTML 的隐藏区域或外链脚本里，粘贴校验只查链接格式，关注按钮只靠点击事件亮起、不验证关注状态。本脚本识别假门后剥出真实地址直达；清单型假门则模拟粘贴、关注、回来等步骤在原地解锁。
 
-## 安装（手机 Edge）
+## 安装
 
-1. X 关闭应用内浏览器：设置和隐私 → 辅助功能、显示和语言 → 显示 → 关掉「使用应用内浏览器」，并把 Edge 设为默认浏览器。
-2. Edge 扩展里安装 Tampermonkey（篡改猴），按提示开启用户脚本。
-3. 打开本仓库的 `miumiu-gate-skipper.user.js` 原始文件链接，在 Tampermonkey 里确认安装。
+1. 手机 Edge 扩展里装 Tampermonkey（篡改猴）。
+2. 点这个链接，在 Tampermonkey 里确认安装：[一键安装脚本](https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js)
+3. X 里关掉应用内浏览器（设置和隐私 → 辅助功能、显示和语言 → 显示），让链接用 Edge 打开。
 
-桌面浏览器同理：装 Tampermonkey 后打开脚本链接确认安装。
+桌面浏览器同理：装 Tampermonkey 后点上面链接确认安装。
 
 ## 能力
 
