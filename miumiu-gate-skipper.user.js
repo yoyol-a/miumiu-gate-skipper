@@ -6,6 +6,8 @@
 // @author       缪缪
 // @match        *://*/*
 // @run-at       document-end
+// @downloadURL  https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js
+// @updateURL    https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js
 // @grant        none
 // ==/UserScript==
 
