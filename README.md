@@ -2,17 +2,38 @@
 
 跳过 X 帖子链接里「复制粘贴帖子链接 + 关注作者才能解锁」的前置假门，直接进入本体网站，或在原地自动解锁全部链接。
 
+**不限浏览器**：Chrome、Edge、Firefox、Safari、手机浏览器都能用，装对应浏览器的脚本管理器后一键安装即可；不想装脚本管理器也可以用仓库里的浏览器扩展版。
+
 ## 原理
 
 这类 surge.sh / vercel.app / deed.page 等作者自搭门页多为纯前端假门：真实链接就藏在页面 HTML 的隐藏区域或外链脚本里，粘贴校验只查链接格式，关注按钮只靠点击事件亮起、不验证关注状态。本脚本识别假门后剥出真实地址直达；清单型假门则模拟粘贴、关注、回来等步骤在原地解锁。
 
-## 安装
+脚本只用标准网页 API（`@grant none`），不依赖任何浏览器专有功能，所以各浏览器效果一致。
 
-1. 手机 Edge 扩展里装 Tampermonkey（篡改猴）。
-2. 点这个链接，在 Tampermonkey 里确认安装：[一键安装脚本](https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js)
-3. X 里关掉应用内浏览器（设置和隐私 → 辅助功能、显示和语言 → 显示），让链接用 Edge 打开。
+## 安装（任选一种）
 
-桌面浏览器同理：装 Tampermonkey 后点上面链接确认安装。
+### 方式一：油猴脚本（推荐，自动更新）
+
+先按你的浏览器装一个脚本管理器，再点一键安装链接确认：
+
+| 浏览器 | 脚本管理器 |
+|---|---|
+| Chrome / Edge（电脑） | [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/) |
+| Firefox（电脑/安卓） | Tampermonkey / Violentmonkey / Greasemonkey |
+| Safari（Mac/iPhone/iPad） | [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) 或 Stay |
+| Edge 安卓 | 扩展里装 Tampermonkey（篡改猴） |
+| 其他安卓浏览器 | 支持扩展的浏览器（如 Kiwi、Firefox 安卓）装 Tampermonkey / Violentmonkey |
+
+一键安装：[miumiu-gate-skipper.user.js](https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js)
+
+手机上记得在 X 里关掉应用内浏览器（设置和隐私 → 辅助功能、显示和语言 → 显示），让链接用你的默认浏览器打开，脚本才会生效。
+
+### 方式二：浏览器扩展版（不用脚本管理器）
+
+仓库 `extension/` 目录是 Manifest V3 扩展，同一份代码通吃 Chromium 系和 Firefox：
+
+- Chrome / Edge / Brave / Arc 等：打开扩展管理页 → 开启开发者模式 → 加载已解压的扩展程序 → 选 `extension/` 文件夹
+- Firefox：`about:debugging` → 此 Firefox → 临时载入附加组件 → 选 `extension/manifest.json`（临时载入重启后失效，长期用建议方式一）
 
 ## 能力
 
@@ -30,6 +51,7 @@
 - 精确校验原帖链接、要求回复/引用链接的假门可能跳不过
 - 拖拽拆礼物、街机小游戏等交互型假门未完全攻破
 - 脚本匹配所有页面，仅在识别到假门特征时动作
+- 不支持扩展/脚本的浏览器（如微信内置浏览器）无法运行
 
 ## 许可
 
