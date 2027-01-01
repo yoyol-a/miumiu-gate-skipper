@@ -3,6 +3,8 @@ on:
   push:
     paths: ['android/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,3 +21,22 @@ jobs:
         with:
           name: miumiu-gate-skipper-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish v1.1.0 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk miumiu-gate-skipper-v1.1.0.apk
+          cat > release-notes.md <<'EOF'
+          ## v1.1.0 跨浏览器版 + 安卓 App
+
+          - 油猴版：通吃各浏览器，装上油猴脚本即可自动跳过假门。
+          - 扩展版：提供浏览器扩展版本，安装后自动生效。
+          - 在线剥链接页：不用安装，打开网页粘贴链接即可剥出直达地址。
+          - 安卓 App：QQ / 夸克 / 手机自带浏览器用户，装 App 并设为默认浏览器，即可自动跳。
+          EOF
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release upload v1.1.0 miumiu-gate-skipper-v1.1.0.apk --clobber
+            gh release edit v1.1.0 --title "v1.1.0 跨浏览器版 + 安卓 App" --notes-file release-notes.md
+          else
+            gh release create v1.1.0 miumiu-gate-skipper-v1.1.0.apk --title "v1.1.0 跨浏览器版 + 安卓 App" --notes-file release-notes.md
+          fi
