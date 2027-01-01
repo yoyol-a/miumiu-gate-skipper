@@ -35,6 +35,16 @@
 - Chrome / Edge / Brave / Arc 等：打开扩展管理页 → 开启开发者模式 → 加载已解压的扩展程序 → 选 `extension/` 文件夹
 - Firefox：`about:debugging` → 此 Firefox → 临时载入附加组件 → 选 `extension/manifest.json`（临时载入重启后失效，长期用建议方式一）
 
+
+### 国内与手机自带浏览器（QQ / 夸克 / UC / vivo / OPPO / 小米等）
+
+QQ、夸克、UC，以及 vivo、OPPO、小米、华为、三星等**手机自带浏览器都不支持扩展和油猴脚本**，这是浏览器本身的限制，任何脚本都装不进去。三种替代办法：
+
+1. **在线剥链接（最省事）**：打开 https://yoyol-a.github.io/miumiu-gate-skipper/ ，粘贴假门链接就能剥出本体，任何浏览器都能用。
+2. **书签版**：把仓库 `bookmarklet.js` 里那行 `javascript:` 代码存为书签，打开假门页后点书签，手动触发跳过（部分页面 CSP 会拦截，拦了就用下面两种）。
+3. **换支持扩展的手机浏览器**：Edge 安卓、Firefox 安卓、Kiwi、Via、Alook 都能装油猴/扩展，把它设为默认浏览器，X 关掉应用内浏览器后链接自动走它，全自动跳过。
+4. **QQ 浏览器电脑版**：基于 Chromium，扩展管理里可加载仓库 `extension/` 目录；夸克电脑版同理试扩展页加载。
+
 ## 能力
 
 - 高置信本体链接直接跳转，不走流程
