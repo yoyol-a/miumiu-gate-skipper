@@ -1,0 +1,16 @@
+{
+  "name": "缪缪假门直达",
+  "short_name": "假门直达",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "share_target": {
+    "action": ".",
+    "method": "GET",
+    "params": {
+      "url": "url",
+      "text": "text"
+    }
+  }
+}

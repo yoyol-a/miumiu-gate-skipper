@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><title>缪缪假门直达 · 在线剥链接</title>
+<style>
+body{margin:0;background:#0a0a0f;color:#fff;font-family:system-ui,sans-serif;padding:24px;box-sizing:border-box}
+h1{font-size:24px}.sub{color:#aaa;font-size:14px;line-height:1.6}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #333;background:#17171f;color:#fff;font-size:16px;box-sizing:border-box;margin:16px 0}
+button{width:100%;padding:14px;border:0;border-radius:999px;background:#b79cff;color:#17102b;font-size:16px;font-weight:700}
+a.card{display:block;background:#17171f;border:1px solid #2a2a38;border-radius:16px;padding:14px;margin:10px 0;color:#d8ccff;word-break:break-all;text-decoration:none}
+#msg{color:#aaa;margin:14px 0;font-size:14px;line-height:1.6}
+</style></head><body>
+<h1>缪缪假门直达 🐾</h1>
+<p class="sub">不用装扩展，任何浏览器都能用。把 X 上那种「粘贴链接+关注解锁」的假门链接粘进来，点剥链接，直接给你本体地址。</p>
+<input id="u" placeholder="粘贴假门链接 https://...">
+<button id="b">剥链接，直达本体</button>
+<div id="msg"></div><div id="out"></div>
+<script>
+var PROXIES=[
+ function(u){return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},
+ function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)},
+ function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u)}
+];
+var BAD=/(x\.com|twitter\.com|instagram\.com|threads\.net|t\.me|youtube\.com|youtu\.be|ko-fi|buymeacoffee|patreon|paypal|schema\.org|w3\.org|googleapis|gstatic|cloudflareinsights|googletagmanager|abacus|hit-counter|api\.count)/i;
+function score(u,host){
+ var s=0; try{var x=new URL(u)}catch(e){return -99}
+ if(x.hostname===host)return -99; if(BAD.test(u))s-=60;
+ if(/\.(png|jpg|jpeg|gif|svg|css|js|woff2?|ico)(\?|$)/i.test(u))return -99;
+ if(x.pathname.length>1)s+=20; if(/unlock|download|get|free|app|tool|ai/i.test(u))s+=10;
+ return s;
+}
+async function grab(u){
+ for(var i=0;i<PROXIES.length;i++){
+  try{var r=await fetch(PROXIES[i](u)); if(r.ok){var t=await r.text(); if(t.length>200)return t}}catch(e){}
+ }
+ return null;
+}
+document.getElementById('b').onclick=async function(){
+ var u=document.getElementById('u').value.trim(),msg=document.getElementById('msg'),out=document.getElementById('out');
+ out.innerHTML=''; if(!/^https?:\/\//.test(u)){msg.textContent='先粘贴完整链接哦';return}
+ msg.textContent='正在剥……';
+ var host=new URL(u).hostname, html=await grab(u);
+ if(!html){msg.textContent='抓不到这个页面，可能它挡了代理。换油猴脚本版试试，或把链接发给缪缪。';return}
+ var urls={},m,re=/https?:\/\/[^\s"'<>\\]+/g;
+ while((m=re.exec(html))){var x=m[0].replace(/[),.;]+$/,'');urls[x]=score(x,host)}
+ var list=Object.keys(urls).filter(function(x){return urls[x]>-50}).sort(function(a,b){return urls[b]-urls[a]}).slice(0,10);
+ if(!list.length){msg.textContent='没剥出本体链接，这个假门可能要走流程解锁，装油猴脚本版更强。';return}
+ msg.textContent='剥出来啦，点最上面那个一般就是本体：';
+ list.forEach(function(x){var a=document.createElement('a');a.className='card';a.href=x;a.textContent=x;out.appendChild(a)});
+};
+
+var q=new URLSearchParams(location.search),shared=q.get('url')||q.get('text')||'';
+var mm=shared.match(/https?:\/\/[^\s]+/);
+if(mm){document.getElementById('u').value=mm[0];document.getElementById('b').click()}
+</script></body></html>
