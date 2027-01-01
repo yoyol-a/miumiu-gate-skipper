@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "缪缪直达本体 · 跳过关注解锁假门",
+  "version": "1.1.0",
+  "description": "X 上粘贴链接+关注解锁的假门页，自动跳过直达本体；清单型假门就地解锁。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "miumiu-gate-skipper@yoyol-a",
+      "strict_min_version": "109.0"
+    }
+  }
+}
