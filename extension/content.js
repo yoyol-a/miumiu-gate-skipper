@@ -59,7 +59,9 @@
   }
 
   function gateScore() {
-    var body = bodyText();
+    // 可见文字 + 内联脚本一起看：astra 型假门首屏只有 Unlock/Step 1/3，
+    // 粘贴链接/关注/转发步骤全藏在脚本模板里，只看正文前段会漏判
+    var body = visibleText() + '\n' + scriptText().slice(0, 150000);
     var html = '';
     var score = 0;
     var signals = [
@@ -71,6 +73,10 @@
       /to\s+unlock/i,
       /unlock all/i,
       /step\s*\d\s*of\s*\d/i,
+      /step\s*\d\s*\/\s*\d/i,
+      /access gate/i,
+      /verified[^<]{0,20}gate/i,
+      /repost[^<]{0,30}(unlock|post)/i,
       /粘贴[^<]{0,20}链接/,
       /关注[^<]{0,20}解锁/,
       /复制[^<]{0,20}链接[^<]{0,20}粘贴/
