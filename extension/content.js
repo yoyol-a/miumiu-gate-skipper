@@ -183,6 +183,14 @@
       var m = (inp.placeholder || '').match(/(?:x\.com|twitter\.com)\/([\w]+)/i);
       if (m && !/^(your|username|handle|user|i|status)$/i.test(m[1])) phHandle = m[1];
     });
+    // 代码里写死原帖真实链接（含正则里转义的 \/ 写法）时优先用它，
+    // 有些假门锁定到具体帖子 ID，拼的假 ID 过不了
+    var codeNorm = scriptText().replace(/\\([\/\.])/g, '$1');
+    var exactFirst = codeNorm.match(/https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/(?!your\b)([\w]+)\/status\/(\d{10,})/i)
+      || codeNorm.match(/(?:x\.com|twitter\.com)[^\/\w]{0,3}\/([\w]+)\/status\/(\d{10,})/i);
+    if (exactFirst && (!phHandle || exactFirst[1].toLowerCase() === phHandle.toLowerCase())) {
+      return 'https://x.com/' + exactFirst[1] + '/status/' + exactFirst[2];
+    }
     if (phHandle) return 'https://x.com/' + phHandle + '/status/1234567890123456789';
     var anchorExact = null;
     document.querySelectorAll('a[href]').forEach(function (a) {
@@ -194,7 +202,7 @@
     var bodyM2 = bodyText().match(/follow\s+@([\w]+)/i);
     if (bodyM2) return 'https://x.com/' + bodyM2[1] + '/status/1234567890123456789';
     // 页面代码里常写死原帖的真实链接，直接拿它填最稳
-    var codeText = scriptText();
+    var codeText = codeNorm;
     var exact = codeText.match(/https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/(?!your\b)[\w]+\/status\/\d{10,}/i);
     if (exact) return exact[0];
     // 从关注按钮/作者主页链接里找账号
@@ -375,7 +383,7 @@
           if (/unlocked|已解锁/i.test(curText) && unlockedLinkCount() >= 1) break;
           // 有些假门关注/转发验证是纯 setTimeout 干等 4-5 秒（如 astra-uncensored），
           // 轮次太短等不到按钮亮起；看到 Checking/Verifying 就多等一会儿
-          if (/(checking|verifying|please wait)/i.test(curText)) await sleep(900);
+          if (/(checking|verifying|please wait|following|wait\s*\d|关注中|等\s*\d+\s*秒)/i.test(curText)) await sleep(900);
           await simulateReturn();
         }
       } finally {
@@ -416,16 +424,25 @@
       try {
         // 内联脚本里写死的已解锁存储键（如 astra63-open）：直接写 1 刷新一次，
         // 页面自己读标记就全解锁，不用陪它走关注/转发计时
-        var inlineKey = scriptText().match(/(?:readStore|localStorage\.getItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*\)\s*===?\s*["'](?:1|true)["']/i)
-          || scriptText().match(/(?:writeStore|localStorage\.setItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*,\s*["'](?:1|true)["']/i);
+        var st = scriptText();
+        var inlineKey = st.match(/(?:readStore|localStorage\.getItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*\)\s*===?\s*["'](?:1|true)["']/i)
+          || st.match(/(?:writeStore|localStorage\.setItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
+          // var KEY="...unlock...until" + Number(getItem(KEY))>Date.now() 型（如 valentinaandlee）
+          || st.match(/(?:var|let|const)\s+\w+\s*=\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["'][\s\S]{0,400}?localStorage\.getItem\(\s*\w+\s*\)/i);
         if (inlineKey && !isBack) {
           var triedKey = false;
           try { triedKey = sessionStorage.getItem(KEY + ':keyreload') === '1'; } catch (e) {}
+          // 时间戳型解锁键要写未来时间，写 '1' 会被判过期
+          var unlockVal = (/until/i.test(inlineKey[1]) || /Number\(\s*localStorage\.getItem[\s\S]{0,80}?Date\.now/i.test(st))
+            ? String(Date.now() + 24 * 60 * 60 * 1000) : '1';
           var alreadyOpen = false;
-          try { alreadyOpen = localStorage.getItem(inlineKey[1]) === '1'; } catch (e) {}
+          try {
+            var curVal = localStorage.getItem(inlineKey[1]);
+            alreadyOpen = curVal === '1' || Number(curVal || 0) > Date.now();
+          } catch (e) {}
           if (!triedKey && !alreadyOpen) {
             try {
-              localStorage.setItem(inlineKey[1], '1');
+              localStorage.setItem(inlineKey[1], unlockVal);
               sessionStorage.setItem(KEY + ':keyreload', '1');
             } catch (e) {}
             toast('缪缪已跳过前置，解锁啦 ♡');
