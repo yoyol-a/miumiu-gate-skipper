@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         缪缪直达本体 · 跳过关注解锁假门
 // @namespace    miumiu-gate-skipper
-// @version      2.3.0
+// @version      2.4.0
 // @description  X 上那种要粘贴帖子链接、关注作者才解锁的中转假门页（含 deed.page、surge.sh 等），自动剥出藏着的本体链接并直接跳转；多链接清单型假门就地解锁全列表；剥不出就自动填链接、模拟点关注、点确认解锁。不在普通网站上乱跳。
 // @author       缪缪
 // @match        *://*/*
@@ -444,7 +444,10 @@
         var inlineKey = st.match(/(?:readStore|localStorage\.getItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*\)\s*===?\s*["'](?:1|true)["']/i)
           || st.match(/(?:writeStore|localStorage\.setItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
           // var KEY="...unlock...until" + Number(getItem(KEY))>Date.now() 型（如 valentinaandlee）
-          || st.match(/(?:var|let|const)\s+\w+\s*=\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["'][\s\S]{0,400}?localStorage\.getItem\(\s*\w+\s*\)/i);
+          || st.match(/(?:var|let|const)\s+\w+\s*=\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["'][\s\S]{0,400}?localStorage\.getItem\(\s*\w+\s*\)/i)
+          // var KEY="..._unlocked_v1_日期" 型（paigedays911 模板）：键名含 unlocked 且脚本用 localStorage
+          || (/localStorage\.(?:getItem|setItem)/.test(st)
+              ? st.match(/["']([\w-]*unlock(?:ed)?[\w-]*)["']/i) : null);
         if (inlineKey && !isBack) {
           var triedKey = false;
           try { triedKey = sessionStorage.getItem(KEY + ':keyreload') === '1'; } catch (e) {}
@@ -502,7 +505,10 @@
         if (code) {
           // 找到解锁存储键：直接写已解锁并刷新一次（deed.page 等模板）
           var keyMatch = code.match(/(?:STORAGE_KEY|UNLOCK_KEY|KEY)\s*=\s*["']([\w-]*unlock[\w-]*)["']/i)
-            || code.match(/localStorage\.setItem\(\s*["']([\w-]*unlock[\w-]*)["']\s*,\s*["'](?:1|true)["']/i);
+            || code.match(/localStorage\.setItem\(\s*["']([\w-]*unlock[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
+            // 压缩打包的 SPA（如 anime-vault）：变量名被混淆，只剩键名字符串含 unlocked
+            || (/localStorage\.(?:getItem|setItem)/.test(code)
+                ? code.match(/["']([\w-]*unlock(?:ed)?[\w-]*)["']/i) : null);
           var alreadyTried = false;
           try { alreadyTried = sessionStorage.getItem(KEY + ':reload') === '1'; } catch (e) {}
           if (keyMatch && !isBack) {
