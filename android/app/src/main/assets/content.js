@@ -299,7 +299,7 @@
       };
       document.addEventListener('click', stopNav, true);
       try {
-        for (var round = 0; round < 8; round++) {
+        for (var round = 0; round < 24; round++) {
           var postLink = findPostLink();
           var pageHint = bodyText().slice(0, 2000);
           document.querySelectorAll('input').forEach(function (inp) {
@@ -367,6 +367,9 @@
           await sleep(110);
           var curText = visibleText();
           if (/unlocked|已解锁/i.test(curText) && unlockedLinkCount() >= 1) break;
+          // 有些假门关注/转发验证是纯 setTimeout 干等 4-5 秒（如 astra-uncensored），
+          // 轮次太短等不到按钮亮起；看到 Checking/Verifying 就多等一会儿
+          if (/(checking|verifying|please wait)/i.test(curText)) await sleep(900);
           await simulateReturn();
         }
       } finally {
@@ -405,6 +408,25 @@
     running = true;
     return (async function () {
       try {
+        // 内联脚本里写死的已解锁存储键（如 astra63-open）：直接写 1 刷新一次，
+        // 页面自己读标记就全解锁，不用陪它走关注/转发计时
+        var inlineKey = scriptText().match(/(?:readStore|localStorage\.getItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*\)\s*===?\s*["'](?:1|true)["']/i)
+          || scriptText().match(/(?:writeStore|localStorage\.setItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*,\s*["'](?:1|true)["']/i);
+        if (inlineKey && !isBack) {
+          var triedKey = false;
+          try { triedKey = sessionStorage.getItem(KEY + ':keyreload') === '1'; } catch (e) {}
+          var alreadyOpen = false;
+          try { alreadyOpen = localStorage.getItem(inlineKey[1]) === '1'; } catch (e) {}
+          if (!triedKey && !alreadyOpen) {
+            try {
+              localStorage.setItem(inlineKey[1], '1');
+              sessionStorage.setItem(KEY + ':keyreload', '1');
+            } catch (e) {}
+            toast('缪缪已跳过前置，解锁啦 ♡');
+            setTimeout(function () { location.reload(); }, 60);
+            return true;
+          }
+        }
         var map = domCandidates();
         var list = Object.keys(map).map(function (k) { return map[k]; })
           .sort(function (a, b) { return b.score - a.score; });
