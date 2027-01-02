@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         缪缪直达本体 · 跳过关注解锁假门
 // @namespace    miumiu-gate-skipper
-// @version      2.6.0
+// @version      2.7.0
 // @description  X 上那种要粘贴帖子链接、关注作者才解锁的中转假门页（含 deed.page、surge.sh 等），自动剥出藏着的本体链接并直接跳转；多链接清单型假门就地解锁全列表；剥不出就自动填链接、模拟点关注、点确认解锁。不在普通网站上乱跳。
 // @author       缪缪
 // @match        *://*/*
@@ -446,7 +446,9 @@
     if (running) return Promise.resolve(false);
     if (gateScore() < 4) return Promise.resolve(false);
     // 已经解锁且链接都露出来了就别再折腾，更不能乱跳第一个
-    if (/unlocked|已解锁/i.test(visibleText()) && unlockedLinkCount() >= 3) {
+    // 已解锁但还要粘贴链接才进的假门（如 chatgpt.site）不能在这里放行
+    if (/unlocked|已解锁/i.test(visibleText()) && unlockedLinkCount() >= 3
+        && !document.querySelector('dialog input, input[placeholder*="x.com"], input[placeholder*="twitter.com"]')) {
       return Promise.resolve(true);
     }
     running = true;
