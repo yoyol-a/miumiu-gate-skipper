@@ -430,7 +430,9 @@
     if (running) return Promise.resolve(false);
     if (gateScore() < 4) return Promise.resolve(false);
     // 已经解锁且链接都露出来了就别再折腾，更不能乱跳第一个
-    if (/unlocked|已解锁/i.test(visibleText()) && unlockedLinkCount() >= 3) {
+    // 已解锁但还要粘贴链接才进的假门（如 chatgpt.site）不能在这里放行
+    if (/unlocked|已解锁/i.test(visibleText()) && unlockedLinkCount() >= 3
+        && !document.querySelector('dialog input, input[placeholder*="x.com"], input[placeholder*="twitter.com"]')) {
       return Promise.resolve(true);
     }
     running = true;
