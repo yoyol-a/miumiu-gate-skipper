@@ -428,7 +428,10 @@
         var inlineKey = st.match(/(?:readStore|localStorage\.getItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*\)\s*===?\s*["'](?:1|true)["']/i)
           || st.match(/(?:writeStore|localStorage\.setItem)\(\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
           // var KEY="...unlock...until" + Number(getItem(KEY))>Date.now() 型（如 valentinaandlee）
-          || st.match(/(?:var|let|const)\s+\w+\s*=\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["'][\s\S]{0,400}?localStorage\.getItem\(\s*\w+\s*\)/i);
+          || st.match(/(?:var|let|const)\s+\w+\s*=\s*["']([\w-]*(?:unlock|open|verified|access)[\w-]*)["'][\s\S]{0,400}?localStorage\.getItem\(\s*\w+\s*\)/i)
+          // var KEY="..._unlocked_v1_日期" 型（paigedays911 模板）：键名含 unlocked 且脚本用 localStorage
+          || (/localStorage\.(?:getItem|setItem)/.test(st)
+              ? st.match(/["']([\w-]*unlock(?:ed)?[\w-]*)["']/i) : null);
         if (inlineKey && !isBack) {
           var triedKey = false;
           try { triedKey = sessionStorage.getItem(KEY + ':keyreload') === '1'; } catch (e) {}
@@ -486,7 +489,10 @@
         if (code) {
           // 找到解锁存储键：直接写已解锁并刷新一次（deed.page 等模板）
           var keyMatch = code.match(/(?:STORAGE_KEY|UNLOCK_KEY|KEY)\s*=\s*["']([\w-]*unlock[\w-]*)["']/i)
-            || code.match(/localStorage\.setItem\(\s*["']([\w-]*unlock[\w-]*)["']\s*,\s*["'](?:1|true)["']/i);
+            || code.match(/localStorage\.setItem\(\s*["']([\w-]*unlock[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
+            // 压缩打包的 SPA（如 anime-vault）：变量名被混淆，只剩键名字符串含 unlocked
+            || (/localStorage\.(?:getItem|setItem)/.test(code)
+                ? code.match(/["']([\w-]*unlock(?:ed)?[\w-]*)["']/i) : null);
           var alreadyTried = false;
           try { alreadyTried = sessionStorage.getItem(KEY + ':reload') === '1'; } catch (e) {}
           if (keyMatch && !isBack) {
