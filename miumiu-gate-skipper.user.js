@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         缪缪直达本体 · 跳过关注解锁假门
 // @namespace    miumiu-gate-skipper
-// @version      1.2.0
+// @version      2.2.0
 // @description  X 上那种要粘贴帖子链接、关注作者才解锁的中转假门页（含 deed.page、surge.sh 等），自动剥出藏着的本体链接并直接跳转；多链接清单型假门就地解锁全列表；剥不出就自动填链接、模拟点关注、点确认解锁。不在普通网站上乱跳。
 // @author       缪缪
 // @match        *://*/*
@@ -75,7 +75,9 @@
   }
 
   function gateScore() {
-    var body = bodyText();
+    // 可见文字 + 内联脚本一起看：astra 型假门首屏只有 Unlock/Step 1/3，
+    // 粘贴链接/关注/转发步骤全藏在脚本模板里，只看正文前段会漏判
+    var body = visibleText() + '\n' + scriptText().slice(0, 150000);
     var html = '';
     var score = 0;
     var signals = [
@@ -87,6 +89,10 @@
       /to\s+unlock/i,
       /unlock all/i,
       /step\s*\d\s*of\s*\d/i,
+      /step\s*\d\s*\/\s*\d/i,
+      /access gate/i,
+      /verified[^<]{0,20}gate/i,
+      /repost[^<]{0,30}(unlock|post)/i,
       /粘贴[^<]{0,20}链接/,
       /关注[^<]{0,20}解锁/,
       /复制[^<]{0,20}链接[^<]{0,20}粘贴/
