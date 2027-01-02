@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         缪缪直达本体 · 跳过关注解锁假门
 // @namespace    miumiu-gate-skipper
-// @version      2.4.0
+// @version      2.5.0
 // @description  X 上那种要粘贴帖子链接、关注作者才解锁的中转假门页（含 deed.page、surge.sh 等），自动剥出藏着的本体链接并直接跳转；多链接清单型假门就地解锁全列表；剥不出就自动填链接、模拟点关注、点确认解锁。不在普通网站上乱跳。
 // @author       缪缪
 // @match        *://*/*
-// @run-at       document-end
+// @run-at       document-start
 // @downloadURL  https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js
 // @updateURL    https://raw.githubusercontent.com/yoyol-a/miumiu-gate-skipper/main/miumiu-gate-skipper.user.js
 // @compatible   chrome Tampermonkey / Violentmonkey
@@ -20,6 +20,20 @@
 
   var HOST = location.hostname.toLowerCase();
   if (/(^|\.)(x\.com|twitter\.com|t\.co)$/.test(HOST)) return;
+
+  // 根源解法：document-start 抢在页面脚本前装好，劫持 localStorage 读取——
+  // 假门问「解锁了吗」时直接答已解锁，门根本来不及弹出来
+  try {
+    var origGetItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      var v = origGetItem.call(this, k);
+      if (v === null && /(unlock|unlocked|verified|access[_-]?granted|gate[_-]?passed)/i.test(String(k))) {
+        return /(until|expire|expiry|_ts\b|timestamp)/i.test(String(k))
+          ? String(Date.now() + 24 * 60 * 60 * 1000) : '1';
+      }
+      return v;
+    };
+  } catch (e) {}
 
   var KEY = 'miumiu_gate_skip:' + HOST + location.pathname;
   var isBack = false;
@@ -173,7 +187,7 @@
     return Promise.all(srcs.map(function (src) {
       var ctrl = null, timer = null;
       try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 2000); } catch (e) {}
-      return fetch(src, { credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+      return Promise.resolve().then(function () { return fetch(src, { credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined }); })
         .then(function (r) { return r.ok ? r.text() : ''; })
         .then(function (t) { if (timer) clearTimeout(timer); return (t || '').slice(0, 200000); })
         .catch(function () { return ''; });
