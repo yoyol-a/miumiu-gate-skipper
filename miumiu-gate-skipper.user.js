@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         缪缪直达本体 · 跳过关注解锁假门
 // @namespace    miumiu-gate-skipper
-// @version      2.5.0
+// @version      2.6.0
 // @description  X 上那种要粘贴帖子链接、关注作者才解锁的中转假门页（含 deed.page、surge.sh 等），自动剥出藏着的本体链接并直接跳转；多链接清单型假门就地解锁全列表；剥不出就自动填链接、模拟点关注、点确认解锁。不在普通网站上乱跳。
 // @author       缪缪
 // @match        *://*/*
@@ -488,6 +488,22 @@
           .sort(function (a, b) { return b.score - a.score; });
         var strong = list.filter(function (c) { return c.score >= 45; });
 
+        // 外链脚本写死相对本体页时优先直达（别被页面里的推广链接清单带偏）
+        if (document.querySelector('script[src*="unlock"], script[src*="gate"]') && !isBack) {
+          var earlyCode = await fetchExternalScripts();
+          var earlyTarget = earlyCode && earlyCode.match(/(?:TARGET|DEST(?:INATION)?|REDIRECT(?:_URL)?|NEXT_URL)\s*=\s*["']([^"']+\.html?(?:\?[^"']*)?)["']/i);
+          if (earlyTarget) {
+            try {
+              var earlyUrl = new URL(earlyTarget[1], location.href).href;
+              if (earlyUrl !== location.href) {
+                toast('缪缪已跳过前置，直达本体 ♡');
+                setTimeout(function () { location.replace(earlyUrl); }, 60);
+                return true;
+              }
+            } catch (e) {}
+          }
+        }
+
         // 单个本体：直接跳
         if (strong.length === 1 && !isBack) {
           if (strong[0].score >= 85) {
@@ -517,6 +533,18 @@
         // DOM 里没藏链接：翻同站外链脚本
         var code = await fetchExternalScripts();
         if (code) {
+          // 外链脚本里写死的相对本体页（如 chatgpt.site 的 TARGET="catalog.html"）：直达
+          var targetMatch = code.match(/(?:TARGET|DEST(?:INATION)?|REDIRECT(?:_URL)?|NEXT_URL)\s*=\s*["']([^"']+\.html?(?:\?[^"']*)?)["']/i);
+          if (targetMatch && !isBack) {
+            try {
+              var targetUrl = new URL(targetMatch[1], location.href).href;
+              if (targetUrl !== location.href) {
+                toast('缪缪已跳过前置，直达本体 ♡');
+                setTimeout(function () { location.replace(targetUrl); }, 60);
+                return true;
+              }
+            } catch (e) {}
+          }
           // 找到解锁存储键：直接写已解锁并刷新一次（deed.page 等模板）
           var keyMatch = code.match(/(?:STORAGE_KEY|UNLOCK_KEY|KEY)\s*=\s*["']([\w-]*unlock[\w-]*)["']/i)
             || code.match(/localStorage\.setItem\(\s*["']([\w-]*unlock[\w-]*)["']\s*,\s*["'](?:1|true)["']/i)
